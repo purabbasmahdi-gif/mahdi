@@ -26,7 +26,7 @@ jobs:
           sudo apt-get install -y unzip curl
           curl -fL https://codeload.github.com/purabbasmahdi-gif/mahdi/zip/refs/heads/main -o repo.zip
           unzip -q repo.zip -d repo
-          ZIP=$(find repo -type f -name 'QazvinLogistics_FullApp_Builder.zip' -print -quit)
+          ZIP=$(find repo -type f -iname 'QazvinLogistics_FullApp_Builder*.zip' -print -quit)
           test -n "$ZIP"
           mkdir source
           unzip -q "$ZIP" -d source
