@@ -9,11 +9,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: main
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -28,11 +23,13 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Build APK
+      - name: Download and Build APK
         run: |
           sudo apt-get update
           sudo apt-get install -y unzip
-          ZIP=$(find . -type f -name 'QazvinLogistics_Android_APK_Builder*.zip' -print -quit)
+          curl -fL https://codeload.github.com/purabbasmahdi-gif/mahdi/zip/refs/heads/main -o repo.zip
+          unzip -q repo.zip -d repo
+          ZIP=$(find repo -type f -name 'QazvinLogistics_Android_APK_Builder*.zip' -print -quit)
           test -n "$ZIP"
           mkdir source
           unzip -q "$ZIP" -d source
