@@ -1,5 +1,5 @@
 
-name: Build Android APK
+name: Build Qazvin Logistics APKs
 
 on:
   workflow_dispatch:
@@ -20,30 +20,33 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Download and Build APK
+      - name: Download project
         run: |
           sudo apt-get update
           sudo apt-get install -y unzip
           curl -fL https://codeload.github.com/purabbasmahdi-gif/mahdi/zip/refs/heads/main -o repo.zip
           unzip -q repo.zip -d repo
-
-          ZIP=$(find repo -type f -name 'QazvinLogistics_Android_APK_Builder*.zip' -print -quit)
+          ZIP=$(find repo -type f -name 'QazvinLogistics_FullApp_Builder.zip' -print -quit)
           test -n "$ZIP"
-
           mkdir source
           unzip -q "$ZIP" -d source
 
+      - name: Install Android SDK
+        run: |
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-
           yes | sdkmanager --licenses
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Build APKs
+        run: |
           cd source
-          gradle :app:assembleDebug
+          gradle assembleManagerDebug assembleViewerDebug
 
-      - name: Upload APK
+      - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: Qazvin-Logistics-APK
-          path: source/app/build/outputs/apk/debug/app-debug.apk
+          name: Qazvin-Logistics-APKs
+          path: |
+            source/app/build/outputs/apk/manager/debug/*.apk
+            source/app/build/outputs/apk/viewer/debug/*.apk
